@@ -116,7 +116,7 @@ Capacity Foresight reads standard metrics. Confirm they exist for the resources 
 
 The forecast looks back 28 days. It needs at least `min_points` days (default 7) of history for a metric, and about 10 days (with every weekday seen) to remove the weekly pattern. New resources are skipped until then, except that one already past its threshold is reported immediately.
 
-To monitor memory or disk on EC2, install the CloudWatch agent and add a rule in `src/config/thresholds.json` for the custom namespace. The sample ships rules for the metrics above only.
+The sample ships rules for the metrics above only. You can add rules in `src/config/thresholds.json` for other metrics that EC2, RDS, and EBS publish in their own namespace (`AWS/EC2`, `AWS/RDS`, `AWS/EBS`) with the resource ID dimension (`InstanceId`, `DBInstanceIdentifier`, or `VolumeId`). EC2 does not publish memory or disk usage inside the instance. To monitor them, install the CloudWatch agent, add a rule for the agent's metric, and update the namespace and dimension mappings in `src/capacity_foresight/metrics.py` (see Adding Custom Metrics in `src/README.md`).
 
 ```bash
 # Check EC2 CPUUtilization metrics for an instance (replace i-xxx with your instance ID)
