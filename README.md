@@ -14,7 +14,7 @@ The diagram is also available as an editable draw.io file: [`docs/architecture.d
 
 1. **Discovers** resources by tag (`capacity-foresight=monitor`).
 2. **Forecasts** each metric from CloudWatch. Hourly data is reduced to daily peaks (maximum for "above" metrics, minimum for "below" metrics such as free storage). The trend removes the weekly pattern, ignores data before a resize or failover, and is projected over the metric's horizon. The result is the *runway*: hours until the threshold is crossed, with an earliest and latest estimate.
-3. **Recommends** with Amazon Bedrock. The model receives the numeric evidence, the resource's configuration (instance class, allocated storage, whether storage autoscaling is on, Auto Scaling group limits, pending modifications) and any optional AWS signals you enable. It returns a ranked plan through a forced tool call.
+3. **Recommends** with Amazon Bedrock. The model receives the numeric evidence, the resource's configuration (instance class, allocated storage, whether storage autoscaling is on, Auto Scaling group limits, pending modifications) and any optional AWS signals you enable. It returns a ranked plan through a tool call. The function requests a forced tool choice and, for models that accept only automatic tool choice such as the default Claude Sonnet 5.5, retries without it.
 4. **Notifies** by email through Amazon SNS, once per finding. A worse urgency re-notifies, and so does a recurrence after the metric was healthy again. Alerts carry message attributes so each team can subscribe to its own. An optional daily digest summarizes the rest.
 5. **Alarms** on its own health: failed runs, AWS Lambda errors, AI falling back to a plain notice, and a missing run.
 6. **Visualizes** with Amazon QuickSight over Amazon Athena (optional).
@@ -135,7 +135,7 @@ The pipeline writes findings and forecasts to S3 and exposes them through three 
 
 QuickSight needs a subscription in the account first (see [`docs/PREREQUISITES.md`](docs/PREREQUISITES.md)). The setup script creates a least-privilege IAM role scoped to this stack's bucket, workgroup and database, and hands it to the data source directly (`AthenaParameters.RoleArn`), so QuickSight's account-wide access to your S3 buckets does not need to be configured. The dashboard script builds three sheets: a risk board, a trend and forecast chart with a resource selector, and a recommendations sheet. Manual steps are in [`quicksight/DASHBOARD_GUIDE.md`](quicksight/DASHBOARD_GUIDE.md).
 
-See [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) for the architecture and where this fits next to CloudWatch, AWS DevOps Agent and CloudWatch Omni.
+See [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) for the architecture and where this fits next to CloudWatch, AWS Ops Agent and CloudWatch Omni.
 
 ## Security design
 
@@ -161,7 +161,7 @@ Accepted trade-offs and what to add if your policy requires it:
 
 Know before you deploy:
 
-- Anyone who can tag a resource `capacity-foresight=monitor` adds it to scope, which can add Bedrock calls. `MaxResources`, workflow concurrency and the recommendation cache bound the cost. Add an AWS Budgets alert on Bedrock spend and consider a tag policy on that tag key.
+- Anyone who can tag a resource `capacity-foresight=monitor` adds it to scope, which can add Bedrock calls. `MaxResources`, workflow concurrency and the recommendation cache bound the cost. Add an AWS Budgets alert that covers your model's charges (third-party models such as the default Claude model are billed through AWS Marketplace, not under Amazon Bedrock; see section 7 of [`docs/PREREQUISITES.md`](docs/PREREQUISITES.md)) and consider a tag policy on that tag key.
 - Anyone allowed `states:StartExecution` on the workflow can start a demo run. It touches no real resources, but it sends emails and writes demo rows to the dashboard data.
 - Alert emails travel over SNS email and contain account ID, resource IDs and the model's advice. Use filter policies so people see only their own alerts.
 - The Lambda roles include the AWS managed `AWSLambdaBasicExecutionRole`, which allows log writes anywhere. Each function also has an explicit Deny for every log group except its own, so the effective permission is its own log group only.

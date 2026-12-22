@@ -42,7 +42,7 @@ flowchart LR
   end
 
   subgraph NEXT[Hand-off, not built here]
-    DOA[AWS DevOps Agent investigates what fires]
+    DOA[AWS Ops Agent investigates what fires]
     OMNI[CloudWatch Omni]
   end
 
@@ -80,11 +80,11 @@ flowchart LR
 |---|---|
 | Days before a threshold is crossed | **Capacity Foresight** (forecast, plan, email) or a hand-built `predict_linear` alarm in CloudWatch |
 | A threshold has been crossed | CloudWatch alarms, CloudWatch Omni alerts |
-| Investigating why | AWS DevOps Agent, CloudWatch investigations |
-| Learning from repeated incidents | AWS DevOps Agent proactive prevention |
+| Investigating why | AWS Ops Agent, CloudWatch investigations |
+| Learning from repeated incidents | AWS Ops Agent proactive prevention |
 | Right-sizing for cost and fit | AWS Compute Optimizer (also an optional input here) |
 
-Capacity Foresight publishes to Amazon SNS. CloudWatch Omni can notify an SNS topic from its own alerts, and AWS DevOps Agent can be started by alerts through its integrations and webhook, according to the AWS documentation and blogs. Whether an SNS message from this sample can start a DevOps Agent investigation has **not been built or tested**. Treat the dotted arrows in the diagram as a design intent, not a shipped feature.
+Capacity Foresight publishes to Amazon SNS. CloudWatch Omni can notify an SNS topic from its own alerts, and AWS Ops Agent can be started by alerts through its integrations and webhook, according to the AWS documentation and blogs. Whether an SNS message from this sample can start an AWS Ops Agent investigation has **not been built or tested**. Treat the dotted arrows in the diagram as a design intent, not a shipped feature.
 
 ## Deployment shape
 
