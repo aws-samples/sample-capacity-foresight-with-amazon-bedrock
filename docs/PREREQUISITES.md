@@ -207,44 +207,44 @@ aws ec2 create-tags \
 
 The email path works without one. Pick the tool you already use:
 
-**Amazon QuickSight**
+**AWS Quick Sight**
 
-1. Subscribe in the account. The Enterprise edition is what new accounts get. For the smallest set-up, use `IAM_ONLY` authentication and a single user at the Author level (the person who subscribes is registered at a higher, more expensive level by default; change it with `update-user --role AUTHOR`). QuickSight is billed per user per month plus usage, so check the [pricing page](https://aws.amazon.com/quicksight/pricing/).
-2. **Deploy the stack first** using `./scripts/deploy.sh` — the QuickSight scripts require the stack outputs (bucket, database, workgroup).
-3. Run `python scripts/setup_quicksight.py --stack-name <stack>`. It creates a role that can read only this stack's bucket, Athena workgroup and Glue database, and passes it to the Athena data source, so you do **not** need to grant QuickSight access to S3 in the console.
+1. Subscribe in the account. The Enterprise edition is what new accounts get. For the smallest set-up, use `IAM_ONLY` authentication and a single user at the Author level (the person who subscribes is registered at a higher, more expensive level by default; change it with `update-user --role AUTHOR`). Quick Sight is billed per user per month plus usage, so check the [pricing page](https://aws.amazon.com/quicksight/pricing/).
+2. **Deploy the stack first** using `./scripts/deploy.sh` — the Quick Sight scripts require the stack outputs (bucket, database, workgroup).
+3. Run `python scripts/setup_quicksight.py --stack-name <stack>`. It creates a role that can read only this stack's bucket, Athena workgroup and Glue database, and passes it to the Athena data source, so you do **not** need to grant Quick Sight access to S3 in the console.
 4. Run `python scripts/create_dashboard.py --stack-name <stack>`.
 5. Share dashboards with groups, not individuals, and limit who can edit datasets. Findings contain account IDs, resource IDs and advice text.
 
-**Important:** QuickSight identity region may differ from your stack region. If you get a region mismatch error, add `--region <identity-region>` to the QuickSight scripts. The error message will tell you the correct region.
+**Important:** Quick Sight identity region may differ from your stack region. If you get a region mismatch error, add `--region <identity-region>` to the Quick Sight scripts. The error message will tell you the correct region.
 
 **Grafana**: follow [`GRAFANA.md`](GRAFANA.md).
 
 Both read the same Athena views. See [`ARCHITECTURE.md`](ARCHITECTURE.md).
 
 ```bash
-# Check if QuickSight is subscribed in the account
+# Check if Quick Sight is subscribed in the account
 aws quicksight describe-account-subscription \
   --aws-account-id $(aws sts get-caller-identity --query Account --output text) \
   --region us-east-1
 
-# Subscribe to QuickSight (if not already subscribed)
+# Subscribe to Quick Sight (if not already subscribed)
 # Note: This is typically done via the AWS Console for first-time setup
 # https://console.aws.amazon.com/quicksight/
 
-# Deploy the stack FIRST (required before running QuickSight scripts)
+# Deploy the stack FIRST (required before running Quick Sight scripts)
 # Replace your-email@example.com with your actual email address where you want to receive the capacity alerts.
 export NOTIFICATION_EMAIL=your-email@example.com
 ./scripts/deploy.sh
 
-# After deploying the stack, set up QuickSight data source and dashboard
+# After deploying the stack, set up Quick Sight data source and dashboard
 export STACK_NAME=capacity-foresight
 
-# If your QuickSight identity region differs from your stack region, add --region
+# If your Quick Sight identity region differs from your stack region, add --region
 # The scripts will tell you the correct region if there's a mismatch
 python scripts/setup_quicksight.py --stack-name $STACK_NAME --region us-east-1
 python scripts/create_dashboard.py --stack-name $STACK_NAME --region us-east-1
 
-# List QuickSight users to verify setup
+# List Quick Sight users to verify setup
 aws quicksight list-users \
   --aws-account-id $(aws sts get-caller-identity --query Account --output text) \
   --namespace default \

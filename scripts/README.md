@@ -9,8 +9,8 @@ This folder contains deployment, demo, maintenance, and utility scripts for Capa
 | `deploy.sh` | Package and deploy the stack | Initial setup or updates |
 | `run_demo.sh` | Run with synthetic resources | Test without real AWS resources |
 | `cleanup.sh` | Delete stack and all data | Remove the solution completely |
-| `setup_quicksight.py` | Create QuickSight data source | After deploy, before dashboard |
-| `create_dashboard.py` | Create QuickSight dashboard | After setup_quicksight |
+| `setup_quicksight.py` | Create AWS Quick Sight data source | After deploy, before dashboard |
+| `create_dashboard.py` | Create Quick Sight dashboard | After setup_quicksight |
 | `create_views.sh` | Create Athena views | Called by deploy.sh automatically |
 | `replay.py` | Test forecasting locally | Tune thresholds before alerting |
 | `run_eval.py` | Evaluate AI recommendations | After prompt or model changes |
@@ -69,7 +69,7 @@ The script handles versioned buckets by deleting all object versions and delete 
 
 ### create_views.sh
 
-Creates the Athena views that QuickSight datasets read from. Automatically called by `deploy.sh`, but can be run separately if views need recreation.
+Creates the Athena views that Quick Sight datasets read from. Automatically called by `deploy.sh`, but can be run separately if views need recreation.
 
 **Required environment variables:**
 - `AWS_REGION` or `AWS_DEFAULT_REGION`
@@ -186,14 +186,14 @@ python scripts/run_eval.py --model-id anthropic.claude-sonnet-4-5-20250929-v1:0 
 
 ## QuickSight Scripts
 
-These scripts set up the optional QuickSight dashboard. Run them **after** deploying the stack.
+These scripts set up the optional Quick Sight dashboard. Run them **after** deploying the stack.
 
 ### setup_quicksight.py
 
-Creates the IAM role, Athena data source, and three datasets needed for the QuickSight dashboard. The IAM role is scoped specifically to this stack's S3 bucket, Athena workgroup, and Glue database.
+Creates the IAM role, Athena data source, and three datasets needed for the Quick Sight dashboard. The IAM role is scoped specifically to this stack's S3 bucket, Athena workgroup, and Glue database.
 
 **Prerequisites:**
-- QuickSight subscription in the account
+- Quick Sight subscription in the account
 - Stack deployed with Athena views created
 
 **Usage:**
@@ -201,7 +201,7 @@ Creates the IAM role, Athena data source, and three datasets needed for the Quic
 python scripts/setup_quicksight.py --stack-name capacity-foresight
 ```
 
-**If QuickSight identity region differs from stack region:**
+**If Quick Sight identity region differs from stack region:**
 ```bash
 python scripts/setup_quicksight.py --stack-name capacity-foresight --region us-east-1
 ```
@@ -211,7 +211,7 @@ python scripts/setup_quicksight.py --stack-name capacity-foresight --region us-e
 |------|-------------|
 | `--stack-name NAME` | CloudFormation stack name (default: `capacity-foresight`) |
 | `--region REGION` | AWS region (defaults to configured region) |
-| `--principal ARN` | QuickSight user ARN to own objects (default: only registered user) |
+| `--principal ARN` | Quick Sight user ARN to own objects (default: only registered user) |
 
 **Created resources:**
 - IAM role: `capacity-foresight-quicksight-athena`
@@ -222,7 +222,7 @@ Safe to re-run — updates existing resources.
 
 ### create_dashboard.py
 
-Creates the QuickSight analysis and dashboard with three sheets: Risk Board, Trend and Forecast, and Recommendations.
+Creates the Quick Sight analysis and dashboard with three sheets: Risk Board, Trend and Forecast, and Recommendations.
 
 **Prerequisites:**
 - Run `setup_quicksight.py` first
@@ -244,7 +244,7 @@ python scripts/create_dashboard.py --stack-name capacity-foresight \
 | `--stack-name NAME` | CloudFormation stack name (default: `capacity-foresight`) |
 | `--region REGION` | AWS region (defaults to configured region) |
 | `--default-series LABEL` | Default series for trend sheet (default: most urgent finding) |
-| `--principal ARN` | QuickSight user ARN to own objects |
+| `--principal ARN` | Quick Sight user ARN to own objects |
 
 **Created resources:**
 - Analysis: `capacity-foresight-analysis`
@@ -270,7 +270,7 @@ export ARTIFACTS_BUCKET=my-artifacts-bucket
 # 4. Test with synthetic data
 ./scripts/run_demo.sh
 
-# 5. (Optional) Set up QuickSight dashboard
+# 5. (Optional) Set up Quick Sight dashboard
 python scripts/setup_quicksight.py --stack-name capacity-foresight
 python scripts/create_dashboard.py --stack-name capacity-foresight
 ```
@@ -302,5 +302,5 @@ python scripts/run_eval.py --model-id anthropic.claude-sonnet-4-5-20250929-v1:0 
 ```bash
 export AWS_REGION=us-east-1
 ./scripts/cleanup.sh
-# Also delete QuickSight datasets/analysis and S3 packaging objects manually
+# Also delete Quick Sight datasets/analysis and S3 packaging objects manually
 ```

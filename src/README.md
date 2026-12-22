@@ -500,7 +500,7 @@ The notify handler returns a `delivery` field indicating what happened:
 
 **Viewing Suppressed Findings:**
 
-Suppressed findings are still recorded to S3 and visible in the `v_latest_findings` Athena view and QuickSight dashboard. The `delivery` column shows whether each finding was `immediate`, `suppressed`, or `digest_only`.
+Suppressed findings are still recorded to S3 and visible in the `v_latest_findings` Athena view and AWS Quick Sight dashboard. The `delivery` column shows whether each finding was `immediate`, `suppressed`, or `digest_only`.
 
 **Configuration:**
 

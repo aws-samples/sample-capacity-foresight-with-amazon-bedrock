@@ -17,7 +17,7 @@ The diagram is also available as an editable draw.io file: [`docs/architecture.d
 3. **Recommends** with Amazon Bedrock. The model receives the numeric evidence, the resource's configuration (instance class, allocated storage, whether storage autoscaling is on, Auto Scaling group limits, pending modifications) and any optional AWS signals you enable. It returns a ranked plan through a tool call. The function requests a forced tool choice and, for models that accept only automatic tool choice such as the default Claude Sonnet 5.5, retries without it.
 4. **Notifies** by email through Amazon SNS, once per finding. A worse urgency re-notifies, and so does a recurrence after the metric was healthy again. Alerts carry message attributes so each team can subscribe to its own. An optional daily digest summarizes the rest.
 5. **Alarms** on its own health: failed runs, AWS Lambda errors, AI falling back to a plain notice, and a missing run.
-6. **Visualizes** with Amazon QuickSight over Amazon Athena (optional).
+6. **Visualizes** with AWS Quick Sight over Amazon Athena (optional).
 
 ```
 Amazon EventBridge Scheduler
@@ -30,12 +30,12 @@ AWS Step Functions
                                                                |  |                      |
                                        resource facts <--------+  +--> cache         Amazon DynamoDB (de-dupe)
                                      optional AWS signals                           (+ daily digest, alarms)
-  Analyze + Notify write JSON lines --> Amazon S3 --> AWS Glue tables --> Athena views --> QuickSight
+  Analyze + Notify write JSON lines --> Amazon S3 --> AWS Glue tables --> Athena views --> Quick Sight
 ```
 
 ## Deploy
 
-**Prerequisites:** See [`docs/PREREQUISITES.md`](docs/PREREQUISITES.md) for detailed setup (Bedrock model access, CloudWatch metrics, resource tagging, QuickSight).
+**Prerequisites:** See [`docs/PREREQUISITES.md`](docs/PREREQUISITES.md) for detailed setup (Bedrock model access, CloudWatch metrics, resource tagging, Quick Sight).
 
 
 ```bash
@@ -129,11 +129,11 @@ The pipeline writes findings and forecasts to S3 and exposes them through three 
 
 | Option | How | Status |
 |---|---|---|
-| **Amazon QuickSight** | `python scripts/setup_quicksight.py --stack-name <stack>` then `python scripts/create_dashboard.py --stack-name <stack>` | Tested end to end: all three sheets render with live data |
+| **AWS Quick Sight** | `python scripts/setup_quicksight.py --stack-name <stack>` then `python scripts/create_dashboard.py --stack-name <stack>` | Tested end to end: all three sheets render with live data |
 | **Grafana** (Amazon Managed Grafana or your own) | [`docs/GRAFANA.md`](docs/GRAFANA.md): data source settings and the SQL for each panel | The queries were run against Athena; the Grafana UI itself was not tested |
 | Anything that queries Athena | Point it at the three views | Not tested |
 
-QuickSight needs a subscription in the account first (see [`docs/PREREQUISITES.md`](docs/PREREQUISITES.md)). The setup script creates a least-privilege IAM role scoped to this stack's bucket, workgroup and database, and hands it to the data source directly (`AthenaParameters.RoleArn`), so QuickSight's account-wide access to your S3 buckets does not need to be configured. The dashboard script builds three sheets: a risk board, a trend and forecast chart with a resource selector, and a recommendations sheet. Manual steps are in [`quicksight/DASHBOARD_GUIDE.md`](quicksight/DASHBOARD_GUIDE.md).
+Quick Sight needs a subscription in the account first (see [`docs/PREREQUISITES.md`](docs/PREREQUISITES.md)). The setup script creates a least-privilege IAM role scoped to this stack's bucket, workgroup and database, and hands it to the data source directly (`AthenaParameters.RoleArn`), so the account-wide access to your S3 buckets in Quick Sight does not need to be configured. The dashboard script builds three sheets: a risk board, a trend and forecast chart with a resource selector, and a recommendations sheet. Manual steps are in [`quicksight/DASHBOARD_GUIDE.md`](quicksight/DASHBOARD_GUIDE.md).
 
 See [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) for the architecture and where this fits next to CloudWatch, AWS Ops Agent and CloudWatch Omni.
 
@@ -169,7 +169,7 @@ Know before you deploy:
 
 ## Cost
 
-The workflow runs a few Lambda invocations per tagged resource per run, one Bedrock call per finding that is not served from the cache, and small S3 (including versioning and access logs), Athena, DynamoDB (including point-in-time recovery) and KMS usage. The Bedrock call dominates and scales with the number of findings, not the number of resources. A high-risk model costs more per call, so use it only for CRITICAL and HIGH if you set one. Check current pricing for [Bedrock](https://aws.amazon.com/bedrock/pricing/), [Lambda](https://aws.amazon.com/lambda/pricing/) and [Step Functions](https://aws.amazon.com/step-functions/pricing/). QuickSight is billed per user and is optional.
+The workflow runs a few Lambda invocations per tagged resource per run, one Bedrock call per finding that is not served from the cache, and small S3 (including versioning and access logs), Athena, DynamoDB (including point-in-time recovery) and KMS usage. The Bedrock call dominates and scales with the number of findings, not the number of resources. A high-risk model costs more per call, so use it only for CRITICAL and HIGH if you set one. Check current pricing for [Bedrock](https://aws.amazon.com/bedrock/pricing/), [Lambda](https://aws.amazon.com/lambda/pricing/) and [Step Functions](https://aws.amazon.com/step-functions/pricing/). Quick Sight is billed per user and is optional.
 
 
 ## Where AI is used, and where it is not
@@ -210,7 +210,7 @@ bandit -q -r src scripts
 
 Both S3 buckets (data and access logs) are versioned and retained when the stack is deleted. The script empties them, including every object version and delete marker, and then deletes them.
 
-If you built the QuickSight dashboard, delete the dashboard (`capacity-foresight-dashboard`), the analysis (`capacity-foresight-analysis`), the three Capacity Foresight datasets (`cf-latest-findings`, `cf-latest-series`, `cf-finding-history`), the Athena data source (`capacity-foresight-athena`), and the IAM role `capacity-foresight-quicksight-athena`. `cleanup.sh` does not remove them.
+If you built the Quick Sight dashboard, delete the dashboard (`capacity-foresight-dashboard`), the analysis (`capacity-foresight-analysis`), the three Capacity Foresight datasets (`cf-latest-findings`, `cf-latest-series`, `cf-finding-history`), the Athena data source (`capacity-foresight-athena`), and the IAM role `capacity-foresight-quicksight-athena`. `cleanup.sh` does not remove them.
 
 ## Layout
 
@@ -219,7 +219,7 @@ template.yaml            stack (SAM transform)
 src/capacity_foresight/  forecast, recommender (Bedrock), enrichment, cache, facts, notifier, digest, storage helpers
 src/handlers/            Lambda handlers: discover, analyze, recommend, notify, digest
 src/config/thresholds.json
-athena/views/            views read by QuickSight
+athena/views/            views read by Quick Sight
 quicksight/              dashboard guide
 evals/                   golden cases for the one-time recommendation check
 scripts/                 deploy, create_views, run_demo, cleanup, replay, run_eval, setup_quicksight, create_dashboard

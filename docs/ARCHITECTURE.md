@@ -37,7 +37,7 @@ flowchart LR
   subgraph VIEW[Pluggable visualization layer]
     GLUE[AWS Glue tables with partition projection]
     ATH[Amazon Athena views]
-    QS[Amazon QuickSight - tested]
+    QS[AWS Quick Sight - tested]
     GF[Grafana - queries tested, UI not]
   end
 

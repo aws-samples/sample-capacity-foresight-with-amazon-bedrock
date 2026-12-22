@@ -16,7 +16,7 @@ Please do **not** create a public GitHub issue.
 
 Amazon EventBridge Scheduler, AWS Step Functions, AWS Lambda (Python 3.13), Amazon CloudWatch,
 Amazon Bedrock (Converse API, optional Amazon Bedrock Guardrails), Amazon DynamoDB, Amazon SNS,
-Amazon S3, AWS KMS, AWS Glue, Amazon Athena, optional Amazon QuickSight, optional AWS Compute Optimizer,
+Amazon S3, AWS KMS, AWS Glue, Amazon Athena, optional AWS Quick Sight, optional AWS Compute Optimizer,
 Amazon RDS events and AWS CloudTrail lookups.
 
 ## Prerequisites and Permissions
@@ -63,7 +63,7 @@ The following items were reviewed and accepted for this sample. Revisit them bef
 
 Run `./scripts/cleanup.sh`. It deletes the stack, then empties and deletes the retained data and
 access-log buckets (all object versions and delete markers) after an interactive confirmation.
-Delete any QuickSight analysis and datasets you created manually.
+Delete any Quick Sight analysis and datasets you created manually.
 
 ## Dependencies
 

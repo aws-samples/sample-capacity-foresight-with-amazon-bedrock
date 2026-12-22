@@ -1,8 +1,8 @@
-# Using Grafana instead of QuickSight
+# Using Grafana instead of AWS Quick Sight
 
 The dashboard layer is deliberately separate from the pipeline. Everything the pipeline produces lands in Amazon S3 as JSON Lines, is exposed through three Athena views, and the dashboard only reads those views. Swap the visualization tool and nothing upstream changes.
 
-> **What has been tested.** Every query below was run against a live Athena workgroup and returns the columns shown. The Grafana side (adding the data source, building panels) has **not** been tested; the steps follow the [Amazon Managed Grafana Athena documentation](https://docs.aws.amazon.com/grafana/latest/userguide/Athena-using-the-data-source.html). The QuickSight path is tested end to end.
+> **What has been tested.** Every query below was run against a live Athena workgroup and returns the columns shown. The Grafana side (adding the data source, building panels) has **not** been tested; the steps follow the [Amazon Managed Grafana Athena documentation](https://docs.aws.amazon.com/grafana/latest/userguide/Athena-using-the-data-source.html). The Quick Sight path is tested end to end.
 
 ## 1. Connect Grafana to Athena
 
@@ -16,7 +16,7 @@ Use either Amazon Managed Grafana or your own Grafana with the [Athena data sour
 | Workgroup | `AthenaWorkGroupName` output |
 | Output location | Leave empty: the workgroup enforces `s3://<DataBucketName>/athena-results/` |
 
-Give the identity Grafana uses the same least-privilege permissions the QuickSight role gets. `scripts/setup_quicksight.py` prints the exact policy in `role_policy()`: Athena queries on this workgroup only, Glue read on this database only, S3 read on the data bucket and write to `athena-results/` only. Do not attach a broad managed policy if you can avoid it.
+Give the identity Grafana uses the same least-privilege permissions the Quick Sight role gets. `scripts/setup_quicksight.py` prints the exact policy in `role_policy()`: Athena queries on this workgroup only, Glue read on this database only, S3 read on the data bucket and write to `athena-results/` only. Do not attach a broad managed policy if you can avoid it.
 
 ## 2. Panels
 
@@ -82,10 +82,10 @@ FROM capacity_foresight.v_finding_history GROUP BY 1, 2
 
 ## 3. Things to watch
 
-- **Units.** Storage and memory are in bytes, CPU in percent. Use a separate panel or a per-series unit override rather than mixing them, as the QuickSight version does with its series selector.
+- **Units.** Storage and memory are in bytes, CPU in percent. Use a separate panel or a per-series unit override rather than mixing them, as the Quick Sight version does with its series selector.
 - **Query cost.** Each refresh runs Athena queries. Set the dashboard refresh to minutes, not seconds. The workgroup caps a query at 10 GiB scanned, and the views filter on the `dt` partition.
 - **Row-level access.** The views include a `route` column. To limit a team to its own resources, filter on it in a Grafana variable or use the permission model of your Grafana edition. This is a convenience, not a security boundary, because the data source itself can read everything.
 
 ## 4. Alternatives
 
-The views work with any tool that speaks SQL to Athena: Amazon Managed Grafana, self-hosted Grafana, Amazon QuickSight, or a notebook. Nothing in the pipeline depends on the choice.
+The views work with any tool that speaks SQL to Athena: Amazon Managed Grafana, self-hosted Grafana, AWS Quick Sight, or a notebook. Nothing in the pipeline depends on the choice.
