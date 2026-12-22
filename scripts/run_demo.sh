@@ -12,6 +12,31 @@ REGION="${AWS_REGION:-${AWS_DEFAULT_REGION:-}}"
 SM_ARN="$(aws cloudformation describe-stacks --region "$REGION" --stack-name "$STACK_NAME" \
   --query "Stacks[0].Outputs[?OutputKey=='StateMachineArn'].OutputValue" --output text)"
 
+TOPIC_ARN="$(aws cloudformation describe-stacks --region "$REGION" --stack-name "$STACK_NAME" \
+  --query "Stacks[0].Outputs[?OutputKey=='NotificationTopicArn'].OutputValue" --output text)"
+
+# An alert sent before a subscription is confirmed is not delivered, and the finding is then
+# suppressed for SuppressionDays. Stop until every subscription to the alert topic is confirmed.
+SUBS="$(aws sns list-subscriptions-by-topic --region "$REGION" --topic-arn "$TOPIC_ARN" \
+  --query "Subscriptions[].SubscriptionArn" --output text)"
+if [[ -z "$SUBS" || "$SUBS" == "None" ]]; then
+  echo "The alert topic has no subscriptions, so demo alerts would not be delivered." >&2
+  echo "Subscribe an email address to the topic, confirm it, then run this script again." >&2
+  exit 1
+fi
+for arn in $SUBS; do
+  pending=true
+  if [[ "$arn" == arn:* ]]; then
+    pending="$(aws sns get-subscription-attributes --region "$REGION" --subscription-arn "$arn" \
+      --query "Attributes.PendingConfirmation" --output text)"
+  fi
+  if [[ "$pending" != "false" ]]; then
+    echo "A subscription to the alert topic is still pending confirmation." >&2
+    echo "Confirm it from the email that Amazon SNS sent, then run this script again." >&2
+    exit 1
+  fi
+done
+
 EXEC_ARN="$(aws stepfunctions start-execution --region "$REGION" --state-machine-arn "$SM_ARN" \
   --input '{"demo": true}' --query executionArn --output text)"
 echo "Started $EXEC_ARN"
