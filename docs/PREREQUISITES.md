@@ -289,7 +289,7 @@ aws sns subscribe \
 
 - Step Functions Standard payloads are limited to 256 KB. The workflow passes the resource list as one payload, so `MaxResources` is capped at 1000 (default 500). For larger fleets, switch the outer Map to a Distributed Map reading from S3.
 - Amazon Bedrock on-demand throttling applies to the model you pick. The workflow calls the model with a concurrency of 2 and the SDK retries with backoff. The recommendation cache removes repeat calls for unchanged findings. If a call still fails, the fallback model is tried, and finally a plain email is sent so no alert is lost.
-- Budget: set an AWS Budgets alert on Amazon Bedrock spend. Many tagged resources breaching at once means many model calls.
+- Budget: set an AWS Budgets alert that covers your model's charges. Many tagged resources breaching at once means many model calls. Third-party models such as the default Claude model are billed through AWS Marketplace under the model provider, not under Amazon Bedrock. In Cost Explorer, group costs by Service to find the name your model is billed under, and add it to the budget filter.
 
 ```bash
 # Check Step Functions registered state machines quota
@@ -314,7 +314,8 @@ aws service-quotas list-service-quotas \
   --service-code bedrock \
   --region us-east-1
 
-# Create a budget alert for Bedrock spend (recommended)
+# Create a budget alert for model spend (recommended). Replace the placeholder with the
+# service name that Cost Explorer shows for your model (group costs by Service).
 cat > /tmp/budget.json << 'EOF'
 {
   "BudgetName": "bedrock-monthly-budget",
@@ -323,9 +324,13 @@ cat > /tmp/budget.json << 'EOF'
     "Unit": "USD"
   },
   "BudgetType": "COST",
-  "CostFilters": {
-    "Service": ["Amazon Bedrock"]
+  "FilterExpression": {
+    "Dimensions": {
+      "Key": "SERVICE",
+      "Values": ["Amazon Bedrock", "<service name your model is billed under>"]
+    }
   },
+  "Metrics": ["UnblendedCost"],
   "TimeUnit": "MONTHLY"
 }
 EOF
