@@ -210,7 +210,7 @@ bandit -q -r src scripts
 
 Both S3 buckets (data and access logs) are versioned and retained when the stack is deleted. The script empties them, including every object version and delete marker, and then deletes them.
 
-Delete the QuickSight analysis and datasets you created manually.
+If you built the QuickSight dashboard, delete the dashboard (`capacity-foresight-dashboard`), the analysis (`capacity-foresight-analysis`), the three Capacity Foresight datasets (`cf-latest-findings`, `cf-latest-series`, `cf-finding-history`), the Athena data source (`capacity-foresight-athena`), and the IAM role `capacity-foresight-quicksight-athena`. `cleanup.sh` does not remove them.
 
 ## Layout
 
